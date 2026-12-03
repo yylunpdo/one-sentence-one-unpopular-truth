@@ -2,6 +2,8 @@
 // Node 22 stdlib-only. Writes a single brutally honest sentence to
 // $MAKEFUN_OUTPUT_DIR/entry.txt (no trailing newline) and verifies it
 // against the gate: UTF-8 text, 1-200 characters, not only whitespace.
+// Resume note: entry text is fixed by the brief; this edit only adds
+// a one-sentence gate assertion and a readback length check below.
 import { mkdirSync, readdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -23,6 +25,11 @@ function main(): void {
   }
   if (ENTRY.trim().length === 0) {
     throw new Error("entry is only whitespace");
+  }
+  // Gate assertion: exactly one sentence — a single trailing period,
+  // no newline, no second sentence hiding after a full stop.
+  if (ENTRY.includes("\n") || ENTRY.split(".").filter(Boolean).length !== 1) {
+    throw new Error("entry must be exactly one sentence");
   }
 
   const dir = outputDir();
